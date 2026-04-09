@@ -5,7 +5,13 @@ import { useAuth } from '@/lib/auth-context';
 import { getAllReports } from '@/lib/firestore-service';
 import { Report } from '@/lib/types';
 import { Card } from '@/components/ui/card';
-import { FileText, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
+import {
+  FileText,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  School,
+} from 'lucide-react';
 
 export default function DashboardHome() {
   const { user } = useAuth();
@@ -35,7 +41,6 @@ export default function DashboardHome() {
           selesai: data.filter(r => r.status === 'selesai').length,
           palsu: data.filter(r => r.status === 'palsu').length,
         });
-
       } catch (err) {
         console.error(err);
       } finally {
@@ -48,161 +53,134 @@ export default function DashboardHome() {
 
   const latestReports = [...reports]
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .slice(0, 5);
+    .slice(0, 15);
 
   if (loading) {
-    return <p className="text-white">Memuat dashboard...</p>;
+    return (
+      <div className="h-screen flex items-center justify-center text-gray-600">
+        Memuat dashboard...
+      </div>
+    );
   }
 
   return (
-    <div className="text-white space-y-8">
+    <div className="h-[calc(100vh-80px)] overflow-hidden flex flex-col bg-gradient-to-br from-green-50 via-white to-emerald-50 p-4 gap-4">
 
       {/* HEADER */}
-
-      <div>
-        <h1 className="text-3xl font-bold">
-          Selamat Datang, {user?.nama} 👋
+      <div className="bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl p-4 shadow">
+        <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+          <School className="w-5 h-5" />
+          Dashboard AmanMoe
         </h1>
-
-        <p className="text-slate-400 mt-2">
-          Dashboard sistem pelaporan masyarakat Lapor Aman.
+        <p className="text-green-100 text-sm mt-1">
+          Halo, <b>{user?.nama}</b> — Kelola laporan siswa dengan mudah & cepat
         </p>
       </div>
 
+      {/* STATISTIK (diperkecil biar muat 1 layar) */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
 
-      {/* STATISTICS */}
-
-      <div className="grid md:grid-cols-5 gap-4">
-
-        <Card className="bg-slate-800 border-slate-700 p-6">
-          <div className="flex items-center justify-between">
-            <p className="text-slate-400 text-sm">Total Laporan</p>
-            <FileText className="w-5 h-5 text-blue-400" />
-          </div>
-          <p className="text-3xl font-bold mt-2">{stats.total}</p>
+        <Card className="p-3 bg-white border shadow-sm">
+          <p className="text-xs text-gray-500">Total</p>
+          <p className="text-xl font-bold text-gray-800">{stats.total}</p>
         </Card>
 
-        <Card className="bg-slate-800 border-slate-700 p-6">
-          <div className="flex items-center justify-between">
-            <p className="text-slate-400 text-sm">Menunggu</p>
-            <Clock className="w-5 h-5 text-yellow-400" />
-          </div>
-          <p className="text-3xl font-bold mt-2 text-yellow-400">
-            {stats.menunggu}
-          </p>
+        <Card className="p-3 bg-yellow-400 text-white">
+          <p className="text-xs">Menunggu</p>
+          <p className="text-xl font-bold">{stats.menunggu}</p>
         </Card>
 
-        <Card className="bg-slate-800 border-slate-700 p-6">
-          <div className="flex items-center justify-between">
-            <p className="text-slate-400 text-sm">Diproses</p>
-            <AlertCircle className="w-5 h-5 text-blue-400" />
-          </div>
-          <p className="text-3xl font-bold mt-2 text-blue-400">
-            {stats.diproses}
-          </p>
+        <Card className="p-3 bg-blue-500 text-white">
+          <p className="text-xs">Diproses</p>
+          <p className="text-xl font-bold">{stats.diproses}</p>
         </Card>
 
-        <Card className="bg-slate-800 border-slate-700 p-6">
-          <div className="flex items-center justify-between">
-            <p className="text-slate-400 text-sm">Selesai</p>
-            <CheckCircle2 className="w-5 h-5 text-green-400" />
-          </div>
-          <p className="text-3xl font-bold mt-2 text-green-400">
-            {stats.selesai}
-          </p>
+        <Card className="p-3 bg-green-500 text-white">
+          <p className="text-xs">Selesai</p>
+          <p className="text-xl font-bold">{stats.selesai}</p>
         </Card>
 
-        <Card className="bg-slate-800 border-slate-700 p-6">
-          <div className="flex items-center justify-between">
-            <p className="text-slate-400 text-sm">Palsu</p>
-            <AlertCircle className="w-5 h-5 text-red-400" />
-          </div>
-          <p className="text-3xl font-bold mt-2 text-red-400">
-            {stats.palsu}
-          </p>
+        <Card className="p-3 bg-red-500 text-white">
+          <p className="text-xs">Palsu</p>
+          <p className="text-xl font-bold">{stats.palsu}</p>
         </Card>
 
       </div>
 
+      {/* KONTEN BAWAH */}
+      <div className="flex-1 grid md:grid-cols-3 gap-4 overflow-hidden">
 
-      {/* LAPORAN TERBARU */}
+        {/* LAPORAN TERBARU (SCROLL DI SINI SAJA) */}
+        <Card className="md:col-span-2 p-4 bg-white border shadow-sm flex flex-col overflow-hidden">
+          <h2 className="text-sm font-semibold mb-3 text-gray-700">
+            Laporan Terbaru
+          </h2>
 
-      <Card className="bg-slate-800 border-slate-700 p-6">
-        <h2 className="text-xl font-semibold mb-4">
-          Laporan Terbaru
-        </h2>
-
-        {latestReports.length === 0 ? (
-          <p className="text-slate-400">Belum ada laporan</p>
-        ) : (
-          <div className="space-y-4">
-
-            {latestReports.map((report) => (
-              <div
-                key={report.id}
-                className="flex justify-between items-center border-b border-slate-700 pb-3"
-              >
-
-                <div>
-                  <p className="font-semibold">{report.judul}</p>
-                  <p className="text-sm text-slate-400">
-                    {report.lokasi}
-                  </p>
-                </div>
-
-                <span
-                  className={`px-3 py-1 rounded-full text-xs
-                  ${
-                    report.status === 'menunggu'
-                      ? 'bg-yellow-500/20 text-yellow-400'
-                      : report.status === 'diproses'
-                      ? 'bg-blue-500/20 text-blue-400'
-                      : report.status === 'selesai'
-                      ? 'bg-green-500/20 text-green-400'
-                      : 'bg-red-500/20 text-red-400'
-                  }`}
+          {latestReports.length === 0 ? (
+            <p className="text-gray-500 text-sm">Belum ada laporan</p>
+          ) : (
+            <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+              {latestReports.map((report) => (
+                <div
+                  key={report.id}
+                  className="flex justify-between items-center p-3 rounded-lg border hover:shadow-sm transition cursor-pointer"
                 >
-                  {report.status}
-                </span>
+                  <div className="text-sm">
+                    <p className="font-semibold text-gray-800 line-clamp-1">
+                      {report.judul}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      📍 {report.lokasi}
+                    </p>
+                  </div>
 
-              </div>
-            ))}
-
-          </div>
-        )}
-      </Card>
-
-
-      {/* INFO PANEL */}
-
-      <div className="grid md:grid-cols-2 gap-6">
-
-        <Card className="bg-slate-800 border-slate-700 p-6">
-          <h2 className="text-xl font-semibold mb-3">
-            Petunjuk Sistem
-          </h2>
-
-          <ul className="text-slate-300 space-y-2 text-sm">
-            <li>• Lihat semua laporan di menu <b>All Reports</b></li>
-            <li>• Petugas dapat memberikan tanggapan</li>
-            <li>• Admin dapat mengubah status laporan</li>
-            <li>• Status laporan akan terlihat oleh pelapor</li>
-          </ul>
+                  <span
+                    className={`px-2 py-1 rounded text-xs font-medium
+                    ${
+                      report.status === 'menunggu'
+                        ? 'bg-yellow-100 text-yellow-700'
+                        : report.status === 'diproses'
+                        ? 'bg-blue-100 text-blue-700'
+                        : report.status === 'selesai'
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-red-100 text-red-700'
+                    }`}
+                  >
+                    {report.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </Card>
 
+        {/* INFO PANEL */}
+        <div className="flex flex-col gap-4">
 
-        <Card className="bg-slate-800 border-slate-700 p-6">
-          <h2 className="text-xl font-semibold mb-3">
-            Informasi Sistem
-          </h2>
+          <Card className="p-4 bg-green-600 text-white">
+            <h2 className="text-sm font-semibold mb-2">
+              Panduan
+            </h2>
+            <ul className="text-xs space-y-1">
+              <li>• Kelola laporan siswa</li>
+              <li>• Ubah status laporan</li>
+              <li>• Tindak lanjuti cepat</li>
+            </ul>
+          </Card>
 
-          <ul className="text-slate-300 space-y-2 text-sm">
-            <li>Platform : Lapor Aman</li>
-            <li>Backend : Firebase</li>
-            <li>Storage : Cloudinary</li>
-            <li>Framework : Next.js</li>
-          </ul>
-        </Card>
+          <Card className="p-4 bg-white border">
+            <h2 className="text-sm font-semibold mb-2 text-gray-700">
+              Info Sistem
+            </h2>
+            <ul className="text-xs text-gray-600 space-y-1">
+              <li>AmanMoe</li>
+              <li>SMK Muhammadiyah 4</li>
+              <li>Firebase</li>
+              <li>Next.js</li>
+            </ul>
+          </Card>
+
+        </div>
 
       </div>
 

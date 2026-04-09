@@ -1,76 +1,141 @@
+'use client';
+
 import React from 'react';
-import { Phone, Mail, MapPin } from 'lucide-react';
+import {
+  Phone,
+  Mail,
+  MapPin,
+  Facebook,
+  Instagram,
+  Youtube,
+  Globe
+} from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="bg-secondary text-secondary-foreground">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-          {/* Brand */}
+    <footer className="bg-gradient-to-br from-green-900 via-green-800 to-green-950 text-white relative overflow-hidden">
+
+      {/* glow background */}
+      <div className="absolute inset-0 opacity-30 pointer-events-none">
+        <div className="absolute top-0 left-0 w-72 h-72 bg-green-400 blur-[120px]" />
+        <div className="absolute bottom-0 right-0 w-72 h-72 bg-emerald-500 blur-[120px]" />
+      </div>
+
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+
+          {/* BRAND */}
           <div>
-            <h3 className="text-2xl font-bold mb-4">Lapor Aman</h3>
-            <p className="opacity-80 text-sm leading-relaxed">
-              Platform resmi pelaporan keamanan dan ketertiban masyarakat yang aman, terpercaya, dan responsif.
+            <h3 className="text-2xl font-bold mb-3">AmanMoe</h3>
+            <p className="text-green-100 text-sm leading-relaxed">
+              Wadah resmi pelaporan siswa SMK Muhammadiyah 4 Yogyakarta untuk menciptakan lingkungan sekolah yang aman, nyaman, dan profesional.
             </p>
           </div>
 
-          {/* Links */}
+          {/* NAVIGASI */}
           <div>
             <h4 className="font-bold mb-4">Navigasi</h4>
-            <ul className="space-y-2 text-sm">
-              <li><a href="#" className="opacity-80 hover:opacity-100 transition-opacity">Beranda</a></li>
-              <li><a href="#report-form-section" className="opacity-80 hover:opacity-100 transition-opacity">Buat Laporan</a></li>
-              <li><a href="#about-section" className="opacity-80 hover:opacity-100 transition-opacity">Tentang Kami</a></li>
-              <li><a href="/login" className="opacity-80 hover:opacity-100 transition-opacity">Login</a></li>
+            <ul className="space-y-2 text-sm text-green-100">
+              <li><a href="#" className="hover:text-white transition">Beranda</a></li>
+              <li><a href="#report-form-section" className="hover:text-white transition">Buat Laporan</a></li>
+              <li><a href="#about-section" className="hover:text-white transition">Tentang AmanMoe</a></li>
+              <li><a href="/login" className="hover:text-white transition">Login</a></li>
             </ul>
           </div>
 
-          {/* Support */}
+          {/* KONTAK */}
           <div>
-            <h4 className="font-bold mb-4">Dukungan</h4>
-            <ul className="space-y-2 text-sm">
-              <li><a href="#" className="opacity-80 hover:opacity-100 transition-opacity">Pusat Bantuan</a></li>
-              <li><a href="#" className="opacity-80 hover:opacity-100 transition-opacity">FAQ</a></li>
-              <li><a href="#" className="opacity-80 hover:opacity-100 transition-opacity">Hubungi Kami</a></li>
-              <li><a href="#" className="opacity-80 hover:opacity-100 transition-opacity">Feedback</a></li>
-            </ul>
-          </div>
+            <h4 className="font-bold mb-4">Kontak Sekolah</h4>
+            <ul className="space-y-3 text-sm text-green-100">
 
-          {/* Contact */}
-          <div>
-            <h4 className="font-bold mb-4">Kontak</h4>
-            <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2">
-                <Phone className="w-4 h-4 mt-1 flex-shrink-0" />
-                <span className="opacity-80">(021) 3456-7890</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Mail className="w-4 h-4 mt-1 flex-shrink-0" />
-                <a href="mailto:info@laporaman.id" className="opacity-80 hover:opacity-100 transition-opacity">
-                  info@laporaman.id
+                <Phone className="w-4 h-4 mt-1" />
+                <a href="tel:0274384992" className="hover:text-white transition">
+                  (0274) 384992
                 </a>
               </li>
+
               <li className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 mt-1 flex-shrink-0" />
-                <span className="opacity-80">Jakarta Pusat, Indonesia</span>
+                <Mail className="w-4 h-4 mt-1" />
+                <a href="mailto:smkmuh4yk@gmail.com" className="hover:text-white transition">
+                  smkmuh4yk@gmail.com
+                </a>
               </li>
+
+              <li className="flex items-start gap-2">
+                <MapPin className="w-4 h-4 mt-1" />
+                <span>
+                  Jl. Suryodiningratan No.862, Yogyakarta
+                </span>
+              </li>
+
+              <li className="text-xs text-green-200 mt-2">
+                Buka · Tutup pukul 15.30
+              </li>
+
             </ul>
           </div>
+
+          {/* SOSIAL MEDIA */}
+          <div>
+            <h4 className="font-bold mb-4">Media Sosial</h4>
+
+            <div className="flex gap-3 mb-4">
+              <a
+                href="https://www.facebook.com/SMKMUPATYO#"
+                target="_blank"
+                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition"
+              >
+                <Facebook className="w-5 h-5" />
+              </a>
+
+              <a
+                href="https://www.instagram.com/smkmupatyo/"
+                target="_blank"
+                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition"
+              >
+                <Instagram className="w-5 h-5" />
+              </a>
+
+              <a
+                href="https://www.youtube.com/channel/UCLORXm10gGxUBZa5THSSi0w"
+                target="_blank"
+                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition"
+              >
+                <Youtube className="w-5 h-5" />
+              </a>
+
+              <a
+                href="https://smkmuh4-yog.sch.id/"
+                target="_blank"
+                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition"
+              >
+                <Globe className="w-5 h-5" />
+              </a>
+            </div>
+
+            <p className="text-sm text-green-200">
+              SMK Muhammadiyah 4 Yogyakarta
+            </p>
+          </div>
+
         </div>
 
         {/* Divider */}
-        <div className="border-t border-white/10 my-8" />
+        <div className="border-t border-white/20 my-8" />
 
-        {/* Bottom Info */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-xs opacity-70">
-          <div className="flex flex-wrap gap-6">
-            <a href="#" className="hover:opacity-100 transition-opacity">Privacy Policy</a>
-            <a href="#" className="hover:opacity-100 transition-opacity">Terms of Service</a>
-            <a href="#" className="hover:opacity-100 transition-opacity">Kebijakan Akses</a>
-            <a href="#" className="hover:opacity-100 transition-opacity">Pernyataan Aksesibilitas</a>
+        {/* Bottom */}
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-green-200">
+          <p>© 2026 AmanMoe • SMK Muhammadiyah 4 Yogyakarta</p>
+
+          <div className="flex gap-4">
+            <a href="#" className="hover:text-white transition">Privasi</a>
+            <a href="#" className="hover:text-white transition">Ketentuan</a>
+            <a href="#" className="hover:text-white transition">Akses</a>
           </div>
-          <p>© 2024 Lapor Aman. All rights reserved.</p>
         </div>
+
       </div>
     </footer>
   );

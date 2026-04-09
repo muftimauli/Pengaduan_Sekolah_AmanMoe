@@ -68,22 +68,17 @@ export default function StatisticsPage() {
 
     const pdf = new jsPDF('p', 'mm', 'a4');
 
-    // HEADER
     pdf.setFontSize(16);
-    pdf.text('LAPORAN STATISTIK PENGADUAN', 105, 15, { align: 'center' });
+    pdf.text('STATISTIK LAPORAN SEKOLAH', 105, 15, { align: 'center' });
 
     pdf.setFontSize(10);
-    pdf.text('Sistem Pelaporan - Lapor Aman', 105, 22, { align: 'center' });
+    pdf.text('Sistem AmanMoe', 105, 22, { align: 'center' });
 
-    pdf.setFontSize(9);
-    pdf.text(`Tanggal: ${new Date().toLocaleDateString()}`, 14, 30);
-
-    // RINGKASAN
     autoTable(pdf, {
-      startY: 35,
-      head: [['Keterangan', 'Jumlah']],
+      startY: 30,
+      head: [['Kategori', 'Jumlah']],
       body: [
-        ['Total Laporan', stats.total],
+        ['Total', stats.total],
         ['Menunggu', stats.menunggu],
         ['Diproses', stats.diproses],
         ['Selesai', stats.selesai],
@@ -91,42 +86,15 @@ export default function StatisticsPage() {
       ],
     });
 
-    // KATEGORI
-    autoTable(pdf, {
-      startY: (pdf as any).lastAutoTable.finalY + 10,
-      head: [['Kategori', 'Jumlah']],
-      body: Object.entries(stats.byCategory).map(([k, v]) => [k, v]),
-    });
-
-    // TREND
-    autoTable(pdf, {
-      startY: (pdf as any).lastAutoTable.finalY + 10,
-      head: [['Bulan', 'Jumlah']],
-      body: timeSeries.map((item) => [item.month, item.total]),
-    });
-
-    // FOOTER
-    const pageHeight = pdf.internal.pageSize.height;
-
-    pdf.setFontSize(9);
-    pdf.text(
-      'Dokumen ini dihasilkan otomatis oleh sistem.',
-      14,
-      pageHeight - 10
-    );
-
-    pdf.text('© Lapor Aman System', 150, pageHeight - 10);
-
-    pdf.save('laporan-statistik.pdf');
+    pdf.save('statistik-laporan.pdf');
   };
 
-  // ================= LOADING =================
   if (loading) {
-    return <p className="text-white">Memuat data...</p>;
+    return <p className="text-gray-600">Memuat data...</p>;
   }
 
   if (!stats) {
-    return <p className="text-white">Gagal mengambil data</p>;
+    return <p className="text-red-500">Gagal mengambil data</p>;
   }
 
   // ================= DATA =================
@@ -143,45 +111,65 @@ export default function StatisticsPage() {
     total: v,
   }));
 
-  // ================= UI =================
+  const successRate =
+    stats.total > 0
+      ? Math.round((stats.selesai / stats.total) * 100)
+      : 0;
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="space-y-8">
 
       {/* HEADER */}
-      <div className="flex justify-between items-center">
+      <div className="bg-gradient-to-r from-green-500 to-emerald-600 p-6 rounded-2xl text-white flex justify-between items-center shadow-lg">
         <div>
-          <h1 className="text-3xl font-bold">Dashboard Statistik</h1>
-          <p className="text-slate-400">
-            Analisis laporan sistem secara real-time
+          <h1 className="text-3xl font-bold">
+            Dashboard Statistik
+          </h1>
+          <p className="opacity-90">
+            Analisis laporan sekolah secara real-time
           </p>
         </div>
 
-        <Button onClick={exportPDF} className="bg-blue-600">
+        <Button onClick={exportPDF} className="bg-white text-green-600 hover:bg-gray-100">
           <Download className="w-4 h-4 mr-2" />
-          Export PDF
+          Export
         </Button>
       </div>
 
-      {/* CARD */}
+      {/* SUMMARY */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <StatCard label="Total" value={stats.total} />
-        <StatCard label="Menunggu" value={stats.menunggu} />
-        <StatCard label="Diproses" value={stats.diproses} />
-        <StatCard label="Selesai" value={stats.selesai} />
-        <StatCard label="Palsu" value={stats.palsu} />
+        <StatCard label="Total" value={stats.total} color="bg-gray-100" />
+        <StatCard label="Menunggu" value={stats.menunggu} color="bg-yellow-100 text-yellow-700" />
+        <StatCard label="Diproses" value={stats.diproses} color="bg-blue-100 text-blue-700" />
+        <StatCard label="Selesai" value={stats.selesai} color="bg-green-100 text-green-700" />
+        <StatCard label="Palsu" value={stats.palsu} color="bg-red-100 text-red-700" />
       </div>
+
+      {/* INSIGHT */}
+      <Card className="p-6 bg-white border shadow-sm">
+        <h3 className="font-semibold mb-2 text-gray-700">
+          Insight Sistem
+        </h3>
+        <p className="text-gray-600">
+          Tingkat penyelesaian laporan saat ini mencapai{' '}
+          <span className="font-bold text-green-600">
+            {successRate}%
+          </span>
+        </p>
+      </Card>
 
       {/* CHART */}
       <div className="grid md:grid-cols-2 gap-6">
 
         {/* PIE */}
-        <Card className="p-6 bg-slate-800">
-          <h3 className="mb-4 font-semibold">Status Laporan</h3>
+        <Card className="p-6 bg-white border shadow-sm">
+          <h3 className="mb-4 font-semibold text-gray-700">
+            Status Laporan
+          </h3>
 
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={280}>
             <PieChart>
-              <Pie data={statusData} dataKey="value" label>
+              <Pie data={statusData} dataKey="value">
                 {statusData.map((e, i) => (
                   <Cell key={i} fill={e.color} />
                 ))}
@@ -192,16 +180,18 @@ export default function StatisticsPage() {
         </Card>
 
         {/* BAR */}
-        <Card className="p-6 bg-slate-800">
-          <h3 className="mb-4 font-semibold">Kategori</h3>
+        <Card className="p-6 bg-white border shadow-sm">
+          <h3 className="mb-4 font-semibold text-gray-700">
+            Berdasarkan Kategori
+          </h3>
 
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={280}>
             <BarChart data={categoryData}>
-              <CartesianGrid stroke="#444" />
+              <CartesianGrid stroke="#e5e7eb" />
               <XAxis dataKey="name" />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="total" fill="#3b82f6" />
+              <Bar dataKey="total" fill="#22c55e" radius={[6,6,0,0]} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
@@ -209,16 +199,23 @@ export default function StatisticsPage() {
       </div>
 
       {/* LINE */}
-      <Card className="p-6 bg-slate-800">
-        <h3 className="mb-4 font-semibold">Trend Laporan (Bulanan)</h3>
+      <Card className="p-6 bg-white border shadow-sm">
+        <h3 className="mb-4 font-semibold text-gray-700">
+          Trend Laporan Bulanan
+        </h3>
 
-        <ResponsiveContainer width="100%" height={300}>
+        <ResponsiveContainer width="100%" height={280}>
           <LineChart data={timeSeries}>
-            <CartesianGrid stroke="#444" />
+            <CartesianGrid stroke="#e5e7eb" />
             <XAxis dataKey="month" />
             <YAxis />
             <Tooltip />
-            <Line type="monotone" dataKey="total" stroke="#22c55e" />
+            <Line
+              type="monotone"
+              dataKey="total"
+              stroke="#16a34a"
+              strokeWidth={3}
+            />
           </LineChart>
         </ResponsiveContainer>
       </Card>
@@ -227,13 +224,12 @@ export default function StatisticsPage() {
   );
 }
 
-
 // ================= COMPONENT =================
 
-function StatCard({ label, value }: any) {
+function StatCard({ label, value, color }: any) {
   return (
-    <Card className="bg-slate-800 p-4 text-center">
-      <p className="text-slate-400 text-sm">{label}</p>
+    <Card className={`p-4 text-center rounded-xl shadow-sm ${color}`}>
+      <p className="text-sm">{label}</p>
       <p className="text-2xl font-bold">{value}</p>
     </Card>
   );

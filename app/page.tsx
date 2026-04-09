@@ -7,20 +7,26 @@ import Footer from '@/components/landing/footer';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* Navbar */}
+    <div className="min-h-[200vh] bg-background">
+
       <Navbar />
 
-      {/* Landing Content */}
-      <main className="flex-1">
+      {/* HERO FIXED (stay di layar) */}
+      <div className="fixed inset-0 z-0">
         <Hero />
+      </div>
+
+      {/* SPACER biar bisa scroll */}
+      <div className="h-screen" />
+
+      {/* CONTENT MASUK DARI BAWAH */}
+      <main className="relative z-10 bg-transparent">
         <ReportForm />
         <Statistics />
         <About />
+        <Footer />
       </main>
 
-      {/* Footer */}
-      <Footer />
     </div>
   );
 }

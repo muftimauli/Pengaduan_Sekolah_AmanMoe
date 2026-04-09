@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, School, FileText, Info } from 'lucide-react';
 
 export default function Hero() {
   const scrollToReportForm = () => {
@@ -16,101 +16,95 @@ export default function Hero() {
   };
 
   return (
-    <div className="relative w-full h-screen min-h-[800px] overflow-hidden flex items-center justify-center">
-      {/* Background Image */}
+    <div className="relative w-full min-h-screen overflow-hidden flex items-center py-16 lg:py-0">
+      
+      {/* Background */}
       <div className="absolute inset-0">
         <div
           className="w-full h-full bg-cover bg-center bg-no-repeat"
           style={{
-            backgroundImage: "url('/images/hero-bg.webp.jpg')", // Ganti dengan nama file gambar yang kamu download
-            filter: "brightness(0.65) contrast(1.15) saturate(1.1)", // Agar teks lebih kontras & tidak terlalu gelap
+            backgroundImage: "url('/images/hero-bg.web.jpeg')",
+            filter: "brightness(0.75) contrast(1.05)",
           }}
         />
-        {/* Overlay gelap supaya teks lebih mudah dibaca */}
-        <div className="absolute inset-0 bg-gradient-to-t from-indigo-950/80 via-blue-950/60 to-transparent" />
+
+        {/* Gradient kiri → kanan + efek bulat kanan */}
+        <div className="absolute inset-0 bg-gradient-to-r from-green-900/90 via-green-800/60 to-transparent" />
+        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-white/10 rounded-full blur-3xl opacity-40" />
       </div>
 
-      {/* Konten utama dengan efek glassmorphism */}
-      <div className="relative z-10 text-center px-6 sm:px-12 lg:px-20 max-w-5xl w-full">
-        <div className="glass-panel space-y-10 p-10 md:p-16 rounded-3xl backdrop-blur-2xl bg-white/5 border border-white/10 shadow-2xl shadow-indigo-950/70">
-          {/* Badge */}
-          <div className="inline-block px-7 py-3 bg-white/10 backdrop-blur-xl border border-cyan-500/30 rounded-full hover:scale-105 hover:shadow-cyan-500/40 transition-all duration-300">
-            <p className="text-base font-semibold text-cyan-100">
-              Sistem Pelaporan Keamanan Masyarakat
-            </p>
-          </div>
+      {/* Content */}
+      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+        
+        {/* LEFT */}
+        <div className="max-w-xl animate-fade-up">
+          <div className="space-y-5 sm:space-y-6 bg-white/10 backdrop-blur-xl p-6 sm:p-8 rounded-2xl border border-white/20 shadow-xl">
+            
+            {/* Badge */}
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 border border-green-300/30 rounded-full text-green-100 text-xs sm:text-sm">
+              <School className="w-4 h-4" />
+              Sistem Resmi Sekolah
+            </div>
 
-          {/* Judul utama */}
-          <div className="space-y-6">
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight drop-shadow-2xl animate-fade-up">
-              Lapor Aman
+            {/* Heading */}
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
+              Suarakan Masalahmu,
+              <br className="hidden sm:block" /> jaga sekolahmu.
             </h1>
-            <p className="text-2xl sm:text-3xl text-cyan-200 font-light animate-fade-up delay-200">
-              Pengaduan Keamanan & Ketertiban Masyarakat
+
+            {/* Subheading */}
+            <p className="text-green-100 text-sm sm:text-base md:text-lg leading-relaxed">
+              Wadah Resmi untuk melaporkan kerusakan fasilitas, kebersihan, hingga gangguan ketertiban di SMK Muhammadiyah 4 Yogyakarta. cepat, anonim, dan tuntas.
             </p>
-          </div>
 
-          {/* Deskripsi */}
-          <p className="text-lg sm:text-xl text-gray-200 max-w-3xl mx-auto leading-relaxed animate-fade-up delay-300">
-            Platform resmi untuk melaporkan insiden keamanan dan gangguan ketertiban dengan aman, cepat, dan terpercaya.
-          </p>
+            {/* CTA */}
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4">
+              
+              <Button
+                onClick={scrollToReportForm}
+                className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white px-6 py-5 text-sm sm:text-base font-semibold rounded-xl shadow-lg hover:scale-105 transition"
+              >
+                <FileText className="mr-2 w-5 h-5" />
+                Buat Laporan
+              </Button>
 
-          {/* Tombol CTA */}
-          <div className="flex flex-col sm:flex-row gap-6 justify-center pt-12">
-            {/* Tombol utama */}
-            <Button
-              onClick={scrollToReportForm}
-              size="xl"
-              className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-lg px-12 py-7 rounded-xl shadow-xl hover:shadow-cyan-700/50 transition-all duration-300 transform hover:scale-105"
-            >
-              Laporkan Sekarang
-            </Button>
+              <Button
+                onClick={scrollToAbout}
+                variant="outline"
+                className="w-full sm:w-auto border-white/60 bg-white/20 text-white hover:bg-white/30 px-6 py-5 text-sm sm:text-base font-semibold rounded-xl backdrop-blur-lg hover:scale-105 transition shadow-md"
+              >
+                <Info className="mr-2 w-5 h-5" />
+                Tentang Amanmoe
+              </Button>
 
-            {/* Tombol Tentang - efek kaca */}
-            <Button
-              onClick={scrollToAbout}
-              variant="outline"
-              size="xl"
-              className="glass-button border-2 border-cyan-400/70 text-cyan-100 hover:bg-white/10 hover:border-cyan-300 font-bold text-lg px-12 py-7 rounded-xl transition-all duration-300 hover:scale-105 backdrop-blur-lg shadow-lg hover:shadow-cyan-500/30"
-            >
-              Tentang Lapor Aman
-            </Button>
+            </div>
           </div>
         </div>
+
+        {/* RIGHT kosong */}
+        <div className="hidden lg:block" />
       </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 animate-fade-up delay-500">
+      {/* Scroll */}
+      <div className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 z-10 animate-fade-up delay-300">
         <button
           onClick={scrollToReportForm}
-          className="flex flex-col items-center gap-4 text-cyan-300 hover:text-white transition-all duration-300 hover:scale-110"
+          className="flex flex-col items-center gap-2 text-green-200 hover:text-white transition hover:scale-110"
         >
-          <span className="text-base font-medium tracking-wider">SCROLL UNTUK MULAI</span>
-          <ChevronDown className="w-10 h-10 animate-bounce" />
+          <span className="text-xs sm:text-sm tracking-wide">Mulai</span>
+          <ChevronDown className="w-6 h-6 sm:w-8 sm:h-8 animate-bounce" />
         </button>
       </div>
 
-      {/* Animasi dan style glass */}
+      {/* Animation */}
       <style jsx global>{`
-        .glass-panel {
-          background: rgba(255, 255, 255, 0.06);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          box-shadow: 0 15px 50px rgba(0, 0, 0, 0.45);
-        }
-
-        .glass-button {
-          background: rgba(255, 255, 255, 0.05);
-          backdrop-filter: blur(12px);
-          -webkit-backdrop-filter: blur(12px);
-        }
-
         @keyframes fade-up {
-          from { opacity: 0; transform: translateY(60px); }
+          from { opacity: 0; transform: translateY(40px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        .animate-fade-up { animation: fade-up 1.3s ease-out forwards; }
+        .animate-fade-up {
+          animation: fade-up 1s ease-out forwards;
+        }
       `}</style>
     </div>
   );

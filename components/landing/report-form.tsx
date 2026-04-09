@@ -16,16 +16,16 @@ import {
   SelectValue
 } from '@/components/ui/select';
 
-import { Upload } from 'lucide-react';
+import { Upload, School } from 'lucide-react';
 
 const CATEGORIES = [
-  'Pencurian',
-  'Kekerasan',
-  'Penipuan',
-  'Penyalahgunaan Narkoba',
-  'Pelecehan',
+  'Kerusakan Fasilitas',
+  'Kebersihan',
+  'Perundungan (Bullying)',
+  'Pelanggaran Tata Tertib',
   'Gangguan Ketertiban',
-  'Kerusakan Properti',
+  'Kehilangan Barang',
+  'Kekerasan',
   'Lainnya',
 ];
 
@@ -44,18 +44,15 @@ export default function ReportForm() {
   const [preview, setPreview] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
-  // input text
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // select kategori
   const handleCategoryChange = (value: string) => {
     setFormData(prev => ({ ...prev, category: value }));
   };
 
-  // upload foto
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -67,7 +64,6 @@ export default function ReportForm() {
     reader.readAsDataURL(file);
   };
 
-  // 🔥 SUBMIT KE FIRESTORE (sama persis)
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -115,11 +111,9 @@ export default function ReportForm() {
       });
       setPreview(null);
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
     } catch (error) {
       console.error(error);
-      alert('❌ Gagal mengirim laporan. Cek rules Firebase atau koneksi.');
+      alert('❌ Gagal mengirim laporan.');
     } finally {
       setSending(false);
     }
@@ -128,40 +122,53 @@ export default function ReportForm() {
   return (
     <section
       id="report-form-section"
-      className="py-16 sm:py-24 relative overflow-hidden bg-gradient-to-br from-indigo-950 via-blue-950 to-gray-950"
+      className="relative pt-40 pb-24"
     >
-      {/* Background pola digital subtle agar tidak polos */}
-      <div className="absolute inset-0 opacity-10 pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(59,130,246,0.12),transparent_40%),radial-gradient(circle_at_80%_70%,rgba(99,102,241,0.1),transparent_50%)]" />
-        <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,transparent,transparent_30px,rgba(59,130,246,0.05)_30px,rgba(59,130,246,0.05)_60px)]" />
+      {/* BACKGROUND FULL PUTIH (biar gak transparan tengah) */}
+      <div className="absolute inset-0 bg-white z-0" />
+
+      {/* efek pinggir transparan + lembut */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-transparent via-white/70 to-white" />
+        <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-transparent via-white/70 to-white" />
       </div>
 
-      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight drop-shadow-md">
-            Buat Laporan
-          </h2>
-          <p className="mt-4 text-lg sm:text-xl text-blue-200/90 font-light">
-            Laporkan insiden keamanan dengan detail akurat untuk penanganan cepat dan tepat
-          </p>
-        </div>
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Card form dengan glassmorphism modern */}
-        <div className="glass-form-card bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-indigo-950/50 p-8 sm:p-10 md:p-12">
-          <form onSubmit={handleSubmit} className="space-y-7">
+        {/* CARD */}
+        <div className="bg-white rounded-[28px] shadow-2xl border border-gray-200 p-6 sm:p-10 md:p-12">
+
+          {/* Heading */}
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm mb-4">
+              <School className="w-4 h-4" />
+              Sistem Pelaporan Sekolah
+            </div>
+
+            <h2 className="text-3xl sm:text-4xl font-bold text-green-900">
+              Buat Laporan Siswa
+            </h2>
+
+            <p className="mt-3 text-gray-600 max-w-2xl mx-auto text-sm sm:text-base">
+              Laporkan masalah fasilitas, kebersihan, atau pelanggaran dengan cepat dan aman.
+            </p>
+          </div>
+
+          {/* FORM */}
+          <form onSubmit={handleSubmit} className="space-y-6">
 
             {/* Kategori */}
-            <div className="space-y-3">
-              <label className="block text-sm font-semibold text-white">
-                Kategori Laporan *
+            <div>
+              <label className="text-sm font-semibold text-gray-700">
+                Kategori *
               </label>
               <Select value={formData.category} onValueChange={handleCategoryChange}>
-                <SelectTrigger className="w-full bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:border-cyan-400 focus:ring-cyan-500/30 transition-all">
-                  <SelectValue placeholder="Pilih kategori" />
+                <SelectTrigger className="mt-2 border-gray-300 focus:ring-2 focus:ring-green-500">
+                  <SelectValue placeholder="Contoh: Kerusakan Fasilitas" />
                 </SelectTrigger>
-                <SelectContent className="bg-indigo-950/95 border-white/10 text-white backdrop-blur-lg">
+                <SelectContent>
                   {CATEGORIES.map(cat => (
-                    <SelectItem key={cat} value={cat} className="focus:bg-cyan-900/50">
+                    <SelectItem key={cat} value={cat}>
                       {cat}
                     </SelectItem>
                   ))}
@@ -170,92 +177,78 @@ export default function ReportForm() {
             </div>
 
             {/* Judul */}
-            <div className="space-y-3">
-              <label className="block text-sm font-semibold text-white">
-                Judul Laporan *
+            <div>
+              <label className="text-sm font-semibold text-gray-700">
+                Judul *
               </label>
               <Input
-                type="text"
                 name="title"
                 value={formData.title}
                 onChange={handleInputChange}
-                placeholder="Ringkas insiden dalam satu kalimat"
-                className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:border-cyan-400 focus:ring-cyan-500/30 transition-all"
+                placeholder="Contoh: Lampu kelas mati"
+                className="mt-2 border-gray-300 focus:ring-2 focus:ring-green-500"
               />
             </div>
 
             {/* Deskripsi */}
-            <div className="space-y-3">
-              <label className="block text-sm font-semibold text-white">
-                Deskripsi Detail *
+            <div>
+              <label className="text-sm font-semibold text-gray-700">
+                Deskripsi *
               </label>
               <Textarea
                 name="description"
                 value={formData.description}
                 onChange={handleInputChange}
                 rows={5}
-                placeholder="Jelaskan detail kejadian, waktu, dan saksi jika ada"
-                className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:border-cyan-400 focus:ring-cyan-500/30 transition-all resize-y"
+                placeholder="Contoh: Lampu di kelas XI RPL 2 mati sejak pagi dan mengganggu pembelajaran."
+                className="mt-2 border-gray-300 focus:ring-2 focus:ring-green-500"
               />
             </div>
 
             {/* Lokasi */}
-            <div className="space-y-3">
-              <label className="block text-sm font-semibold text-white">
-                Lokasi Kejadian *
+            <div>
+              <label className="text-sm font-semibold text-gray-700">
+                Lokasi *
               </label>
               <Input
-                type="text"
                 name="location"
                 value={formData.location}
                 onChange={handleInputChange}
-                placeholder="Alamat lengkap atau patokan terdekat"
-                className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:border-cyan-400 focus:ring-cyan-500/30 transition-all"
+                placeholder="Contoh: Kelas XI RPL 2"
+                className="mt-2 border-gray-300 focus:ring-2 focus:ring-green-500"
               />
             </div>
 
-            {/* Upload Foto */}
-            <div className="space-y-3">
-              <label className="block text-sm font-semibold text-white">
-                Upload Foto (Opsional)
+            {/* Upload */}
+            <div>
+              <label className="text-sm font-semibold text-gray-700">
+                Foto (Opsional)
               </label>
 
-              <label className="flex flex-col items-center justify-center px-6 py-10 border-2 border-dashed border-cyan-500/40 rounded-xl cursor-pointer hover:border-cyan-400 hover:bg-white/5 transition-all duration-300 group">
-                <Upload className="w-10 h-10 text-cyan-400 mb-3 group-hover:scale-110 transition-transform" />
-                <p className="text-base text-cyan-200 group-hover:text-cyan-100">
-                  Klik atau drag foto di sini
-                </p>
-                <p className="text-sm text-cyan-300/70 mt-1">
-                  Format: JPG, PNG (maks. 5MB)
-                </p>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                />
+              <label className="mt-2 flex flex-col items-center justify-center border-2 border-dashed border-green-400 rounded-xl py-10 cursor-pointer hover:bg-green-50 transition group">
+                <Upload className="w-8 h-8 text-green-500 mb-2 group-hover:scale-110 transition" />
+                <span className="text-sm text-gray-600">
+                  Klik untuk upload foto
+                </span>
+                <input type="file" className="hidden" onChange={handleImageChange} />
               </label>
 
               {preview && (
-                <div className="mt-4 rounded-xl overflow-hidden border border-cyan-500/30 shadow-lg">
-                  <img
-                    src={preview}
-                    alt="preview"
-                    className="w-full h-auto max-h-72 object-cover"
-                  />
-                </div>
+                <img
+                  src={preview}
+                  className="mt-4 rounded-xl max-h-60 w-full object-cover border"
+                />
               )}
             </div>
 
-            {/* Tombol Submit */}
+            {/* Submit */}
             <Button
               type="submit"
-              size="lg"
               disabled={sending || loading}
-              className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-lg py-7 rounded-xl shadow-xl hover:shadow-cyan-700/40 transition-all duration-300 transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-green-600 hover:bg-green-700 text-white py-6 text-lg rounded-xl shadow-lg hover:scale-[1.02] transition"
             >
               {sending
-                ? 'Mengirim laporan...'
+                ? 'Mengirim...'
                 : user
                 ? 'Kirim Laporan'
                 : 'Login untuk Melapor'}
@@ -264,17 +257,6 @@ export default function ReportForm() {
           </form>
         </div>
       </div>
-
-      {/* CSS tambahan untuk efek modern */}
-      <style jsx global>{`
-        .glass-form-card {
-          background: rgba(255, 255, 255, 0.05);
-          backdrop-filter: blur(16px);
-          -webkit-backdrop-filter: blur(16px);
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-        }
-      `}</style>
     </section>
   );
 }
