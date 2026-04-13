@@ -2,7 +2,7 @@
    USER ROLES
  */
 
-export type UserRole = 'masyarakat' | 'petugas' | 'admin';
+export type UserRole = 'siswa' | 'petugas' | 'admin';
 
 
 

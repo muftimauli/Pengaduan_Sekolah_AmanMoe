@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             nama: '',
             email: firebaseUser.email || '',
             telp: '',
-            role: 'masyarakat',
+            role: 'siswa',
             createdAt: new Date(),
           });
 
@@ -46,7 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 nama: data.nama || '',
                 email: data.email || firebaseUser.email || '',
                 telp: data.telp || '',
-                role: (data.role as UserRole) || 'masyarakat',
+                role: (data.role as UserRole) || 'siswa',
                 createdAt: data.createdAt?.toDate?.() || new Date(),
               });
 
@@ -74,11 +74,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = async () => {
-
     await signOut(auth);
-
     setUser(null);
-
+    window.location.href = '/';
   };
 
   return (

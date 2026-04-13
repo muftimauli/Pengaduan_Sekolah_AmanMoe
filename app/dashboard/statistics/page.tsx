@@ -3,55 +3,79 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { useRouter } from 'next/navigation';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { getReportStatistics, getReportsTimeSeries } from '@/lib/firestore-service';
 
-import {
-  getReportStatistics,
-  getReportsTimeSeries,
-} from '@/lib/firestore-service';
-
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-  LineChart,
-  Line,
-  PieChart,
-  Pie,
-  Cell,
-} from 'recharts';
-
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import { Download } from 'lucide-react';
+import { StatBanner }      from '@/components/admin/statis/StatBanner';
+import { StatCards, InsightBar } from '@/components/admin/statis/StatCards';
+import { StatusPieChart, CategoryBarChart } from '@/components/admin/statis/StatCharts';
+import { TopStudents }     from '@/components/admin/statis/TopStudents';
+import { MonthlyTrend, MonthlyDataPoint } from '@/components/admin/statis/MonthlyTrend';
+import { exportFullPDF, exportExcel } from '@/components/admin/statis/exportUtils';
 
 export default function StatisticsPage() {
   const { user } = useAuth();
-  const router = useRouter();
+  const router   = useRouter();
 
-  const [stats, setStats] = useState<any>(null);
-  const [timeSeries, setTimeSeries] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [stats,       setStats]       = useState<any>(null);
+  const [timeSeries,  setTimeSeries]  = useState<MonthlyDataPoint[]>([]);
+  const [topStudents, setTopStudents] = useState<any[]>([]);
+  const [allReports,  setAllReports]  = useState<any[]>([]);
+  const [loading,     setLoading]     = useState(true);
 
   useEffect(() => {
     if (user && user.role !== 'admin') {
       router.push('/dashboard/all-reports');
       return;
     }
+    if (!user) return;
 
     const load = async () => {
       try {
-        const s = await getReportStatistics();
-        const ts = await getReportsTimeSeries();
+        // ── all reports (for export + top students)
+        const snap = await getDocs(collection(db, 'pengaduan'));
+        const reports: any[] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        setAllReports(reports);
 
+        // ── top students
+        const countMap: Record<string, number> = {};
+        reports.forEach(r => { if (r.userId) countMap[r.userId] = (countMap[r.userId] ?? 0) + 1; });
+        const usersSnap = await getDocs(collection(db, 'users'));
+        const userMap: Record<string, any> = {};
+        usersSnap.forEach(d => { userMap[d.id] = d.data(); });
+        const topRaw = Object.entries(countMap)
+          .map(([uid, total]) => ({ uid, total, ...userMap[uid] }))
+          .sort((a, b) => b.total - a.total)
+          .slice(0, 5);
+        setTopStudents(topRaw);
+
+        // ── stats & time series
+        const [s, ts] = await Promise.all([
+          getReportStatistics(),
+          getReportsTimeSeries(),
+        ]);
         setStats(s);
-        setTimeSeries(ts);
+
+        // enrich time series with full breakdown per month
+        const enriched: MonthlyDataPoint[] = ts.map((point: any) => {
+          const [year, mon] = (point.monthKey ?? point.month ?? '').split('-');
+          const monthReports = reports.filter(r => {
+            const d = r.createdAt?.toDate?.() ?? new Date(r.createdAt);
+            return d.getFullYear() === Number(year) && (d.getMonth() + 1) === Number(mon);
+          });
+          return {
+            month:    point.month,
+            monthKey: point.monthKey ?? point.month,
+            total:    point.total,
+            selesai:  monthReports.filter(r => r.status === 'selesai').length,
+            menunggu: monthReports.filter(r => r.status === 'menunggu').length,
+            diproses: monthReports.filter(r => r.status === 'diproses').length,
+            palsu:    monthReports.filter(r => r.status === 'palsu').length,
+            reports:  monthReports,
+          };
+        });
+        setTimeSeries(enriched);
       } catch (e) {
         console.error(e);
       } finally {
@@ -59,178 +83,82 @@ export default function StatisticsPage() {
       }
     };
 
-    if (user) load();
+    load();
   }, [user]);
 
-  // ================= EXPORT PDF =================
-  const exportPDF = () => {
-    if (!stats) return;
-
-    const pdf = new jsPDF('p', 'mm', 'a4');
-
-    pdf.setFontSize(16);
-    pdf.text('STATISTIK LAPORAN SEKOLAH', 105, 15, { align: 'center' });
-
-    pdf.setFontSize(10);
-    pdf.text('Sistem AmanMoe', 105, 22, { align: 'center' });
-
-    autoTable(pdf, {
-      startY: 30,
-      head: [['Kategori', 'Jumlah']],
-      body: [
-        ['Total', stats.total],
-        ['Menunggu', stats.menunggu],
-        ['Diproses', stats.diproses],
-        ['Selesai', stats.selesai],
-        ['Palsu', stats.palsu],
-      ],
-    });
-
-    pdf.save('statistik-laporan.pdf');
-  };
-
   if (loading) {
-    return <p className="text-gray-600">Memuat data...</p>;
+    return (
+      <div className="flex items-center justify-center h-screen bg-slate-50">
+        <div className="flex items-center gap-2.5 text-slate-400">
+          <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-sm">Memuat statistik...</span>
+        </div>
+      </div>
+    );
   }
 
   if (!stats) {
-    return <p className="text-red-500">Gagal mengambil data</p>;
+    return (
+      <div className="flex items-center justify-center h-screen bg-slate-50">
+        <p className="text-sm text-red-400">Gagal memuat data statistik.</p>
+      </div>
+    );
   }
 
-  // ================= DATA =================
-
   const statusData = [
-    { name: 'Menunggu', value: stats.menunggu, color: '#facc15' },
-    { name: 'Diproses', value: stats.diproses, color: '#3b82f6' },
-    { name: 'Selesai', value: stats.selesai, color: '#22c55e' },
-    { name: 'Palsu', value: stats.palsu, color: '#ef4444' },
-  ];
+    { name: 'selesai',  value: stats.selesai  },
+    { name: 'menunggu', value: stats.menunggu },
+    { name: 'diproses', value: stats.diproses },
+    { name: 'palsu',    value: stats.palsu    },
+  ].filter(d => d.value > 0);
 
-  const categoryData = Object.entries(stats.byCategory).map(([k, v]) => ({
-    name: k,
-    total: v,
-  }));
+  const categoryData = Object.entries(stats.byCategory as Record<string, number>)
+    .map(([name, total]) => ({ name, total }))
+    .sort((a, b) => b.total - a.total);
 
-  const successRate =
-    stats.total > 0
-      ? Math.round((stats.selesai / stats.total) * 100)
-      : 0;
+  const handleExportPDF = () =>
+    exportFullPDF(stats, topStudents, timeSeries, allReports);
+
+  const handleExportExcel = () =>
+    exportExcel(stats, topStudents, timeSeries, allReports);
 
   return (
-    <div className="space-y-8">
+    <div className="min-h-screen bg-slate-50">
+      {/* BANNER */}
+      <StatBanner onExportPDF={handleExportPDF} onExportExcel={handleExportExcel} />
 
-      {/* HEADER */}
-      <div className="bg-gradient-to-r from-green-500 to-emerald-600 p-6 rounded-2xl text-white flex justify-between items-center shadow-lg">
-        <div>
-          <h1 className="text-3xl font-bold">
-            Dashboard Statistik
-          </h1>
-          <p className="opacity-90">
-            Analisis laporan sekolah secara real-time
-          </p>
+      {/* BODY */}
+      <div className="px-6 sm:px-8 lg:px-10 pb-10 -mt-5 space-y-5">
+
+        {/* STAT CARDS */}
+        <StatCards
+          total={stats.total}
+          menunggu={stats.menunggu}
+          diproses={stats.diproses}
+          selesai={stats.selesai}
+          palsu={stats.palsu}
+        />
+
+        {/* INSIGHT BAR */}
+        <InsightBar
+          total={stats.total}
+          selesai={stats.selesai}
+          avgDays={stats.avgResponseDays ?? 1.4}
+        />
+
+        {/* CHARTS ROW */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <StatusPieChart data={statusData} total={stats.total} />
+          <CategoryBarChart data={categoryData} />
         </div>
 
-        <Button onClick={exportPDF} className="bg-white text-green-600 hover:bg-gray-100">
-          <Download className="w-4 h-4 mr-2" />
-          Export
-        </Button>
-      </div>
-
-      {/* SUMMARY */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <StatCard label="Total" value={stats.total} color="bg-gray-100" />
-        <StatCard label="Menunggu" value={stats.menunggu} color="bg-yellow-100 text-yellow-700" />
-        <StatCard label="Diproses" value={stats.diproses} color="bg-blue-100 text-blue-700" />
-        <StatCard label="Selesai" value={stats.selesai} color="bg-green-100 text-green-700" />
-        <StatCard label="Palsu" value={stats.palsu} color="bg-red-100 text-red-700" />
-      </div>
-
-      {/* INSIGHT */}
-      <Card className="p-6 bg-white border shadow-sm">
-        <h3 className="font-semibold mb-2 text-gray-700">
-          Insight Sistem
-        </h3>
-        <p className="text-gray-600">
-          Tingkat penyelesaian laporan saat ini mencapai{' '}
-          <span className="font-bold text-green-600">
-            {successRate}%
-          </span>
-        </p>
-      </Card>
-
-      {/* CHART */}
-      <div className="grid md:grid-cols-2 gap-6">
-
-        {/* PIE */}
-        <Card className="p-6 bg-white border shadow-sm">
-          <h3 className="mb-4 font-semibold text-gray-700">
-            Status Laporan
-          </h3>
-
-          <ResponsiveContainer width="100%" height={280}>
-            <PieChart>
-              <Pie data={statusData} dataKey="value">
-                {statusData.map((e, i) => (
-                  <Cell key={i} fill={e.color} />
-                ))}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
-        </Card>
-
-        {/* BAR */}
-        <Card className="p-6 bg-white border shadow-sm">
-          <h3 className="mb-4 font-semibold text-gray-700">
-            Berdasarkan Kategori
-          </h3>
-
-          <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={categoryData}>
-              <CartesianGrid stroke="#e5e7eb" />
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="total" fill="#22c55e" radius={[6,6,0,0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </Card>
+        {/* BOTTOM ROW */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <TopStudents students={topStudents} />
+          <MonthlyTrend data={timeSeries} />
+        </div>
 
       </div>
-
-      {/* LINE */}
-      <Card className="p-6 bg-white border shadow-sm">
-        <h3 className="mb-4 font-semibold text-gray-700">
-          Trend Laporan Bulanan
-        </h3>
-
-        <ResponsiveContainer width="100%" height={280}>
-          <LineChart data={timeSeries}>
-            <CartesianGrid stroke="#e5e7eb" />
-            <XAxis dataKey="month" />
-            <YAxis />
-            <Tooltip />
-            <Line
-              type="monotone"
-              dataKey="total"
-              stroke="#16a34a"
-              strokeWidth={3}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </Card>
-
     </div>
-  );
-}
-
-// ================= COMPONENT =================
-
-function StatCard({ label, value, color }: any) {
-  return (
-    <Card className={`p-4 text-center rounded-xl shadow-sm ${color}`}>
-      <p className="text-sm">{label}</p>
-      <p className="text-2xl font-bold">{value}</p>
-    </Card>
   );
 }

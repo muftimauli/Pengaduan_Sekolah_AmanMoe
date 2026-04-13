@@ -1,138 +1,202 @@
 'use client';
 
-import React from 'react';
-import { Shield, Users, CheckCircle, Lock, School, Sparkles } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { ShieldCheck, Zap, CheckCircle2, Lock, MapPin, Heart } from 'lucide-react';
+
+const keunggulan = [
+  {
+    icon: ShieldCheck,
+    title: 'Aman & Terpercaya',
+    desc: 'Data laporan dilindungi penuh. Tidak ada akses tidak sah ke informasi pribadimu.',
+  },
+  {
+    icon: Zap,
+    title: 'Respon Cepat',
+    desc: 'Petugas mendapat notifikasi seketika. Tidak ada laporan yang tenggelam.',
+  },
+  {
+    icon: CheckCircle2,
+    title: 'Tindak Lanjut Nyata',
+    desc: 'Setiap laporan diproses serius hingga mendapat solusi yang bisa diverifikasi.',
+  },
+  {
+    icon: Lock,
+    title: 'Privasi Terjaga',
+    desc: 'Identitasmu bisa dirahasiakan sepenuhnya. Lapor tanpa rasa takut.',
+  },
+];
 
 export default function About() {
-  const features = [
-    {
-      icon: <Shield className="w-6 h-6" />,
-      title: 'Aman & Terpercaya',
-      description: 'Data laporan siswa dilindungi dengan sistem keamanan yang terpercaya dan profesional.',
-    },
-    {
-      icon: <Users className="w-6 h-6" />,
-      title: 'Respon Cepat',
-      description: 'Guru dan pihak sekolah siap menindaklanjuti laporan dengan cepat dan tepat.',
-    },
-    {
-      icon: <CheckCircle className="w-6 h-6" />,
-      title: 'Tindak Lanjut Nyata',
-      description: 'Setiap laporan diproses secara serius hingga mendapatkan solusi nyata.',
-    },
-    {
-      icon: <Lock className="w-6 h-6" />,
-      title: 'Privasi Terjaga',
-      description: 'Identitas siswa dapat dirahasiakan untuk menjaga keamanan dan kenyamanan.',
-    },
-  ];
+  const contentRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+    cardRefs.current.forEach((el, i) => {
+      if (!el) return;
+      const obs = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => {
+              el.style.opacity = '1';
+              el.style.transform = 'translateY(0)';
+            }, i * 100);
+            obs.disconnect();
+          }
+        },
+        { threshold: 0.1 }
+      );
+      obs.observe(el);
+      observers.push(obs);
+    });
+    return () => observers.forEach((o) => o.disconnect());
+  }, []);
 
   return (
     <section
       id="about-section"
-      className="py-20 sm:py-28 bg-gradient-to-br from-green-50 via-white to-green-100 relative overflow-hidden"
+      className="relative bg-white px-6 sm:px-10 lg:px-20 py-24 overflow-hidden"
     >
-      {/* background dekoratif */}
-      <div className="absolute inset-0 opacity-30 pointer-events-none">
-        <div className="absolute top-0 left-0 w-72 h-72 bg-green-300 blur-[120px]" />
-        <div className="absolute bottom-0 right-0 w-72 h-72 bg-emerald-400 blur-[120px]" />
-      </div>
+      <div className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: 'radial-gradient(circle, rgba(16,185,129,0.04) 1px, transparent 1px)',
+          backgroundSize: '24px 24px',
+        }}
+      />
 
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 max-w-5xl mx-auto">
 
-        {/* HEADER */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm mb-4">
-            <School className="w-4 h-4" />
-            Tentang AmanMoe
-          </div>
-
-          <h2 className="text-3xl sm:text-4xl font-bold text-green-900 mb-4">
-            Sistem Pelaporan Siswa Modern
-          </h2>
-
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            AmanMoe adalah wadah resmi bagi siswa untuk menyampaikan masalah sekolah secara aman,
-            cepat, dan profesional demi menciptakan lingkungan belajar yang lebih baik.
-          </p>
+        <div className="flex items-center gap-3 mb-4">
+          <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-emerald-600">
+            Tentang kami
+          </span>
+          <div className="flex-1 h-px bg-slate-100" />
         </div>
 
-        {/* VISI MISI */}
-        <div className="grid md:grid-cols-2 gap-6 mb-16">
-
-          <div className="p-8 rounded-2xl bg-gradient-to-br from-green-600 to-emerald-600 text-white shadow-xl">
-            <h3 className="text-2xl font-bold mb-4 flex items-center gap-2">
-              <Sparkles className="w-5 h-5" />
-              Misi Kami
-            </h3>
-            <p className="text-green-100 leading-relaxed text-sm">
-              Menyediakan platform pelaporan siswa yang mudah digunakan, aman, dan responsif
-              untuk membantu menyelesaikan berbagai masalah sekolah secara cepat dan tepat.
-            </p>
+        <div
+          ref={contentRef}
+          style={{
+            opacity: 0,
+            transform: 'translateY(24px)',
+            transition: 'opacity 0.7s ease, transform 0.7s ease',
+          }}
+          className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start mb-16"
+        >
+          <div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 leading-tight tracking-tight mb-5">
+              Amanmoe lahir dari
+              <span className="text-emerald-600"> kepedulian nyata.</span>
+            </h2>
+            <div className="space-y-4 text-slate-500 text-base leading-relaxed">
+              <p>
+                <span className="text-slate-800 font-semibold">SMK Muhammadiyah 4 Yogyakarta</span> adalah
+                sekolah kejuruan yang berkomitmen menciptakan lingkungan belajar terbaik bagi siswanya.
+              </p>
+              <p>
+                Amanmoe hadir sebagai jembatan digital antara siswa dan manajemen sekolah.
+                Kami percaya setiap keluhan berhak didengar dan setiap masalah berhak diselesaikan.
+              </p>
+              <p>
+                Platform ini dikelola langsung oleh tim TKJ sekolah dan terus berkembang
+                berdasarkan masukan pengguna nyata.
+              </p>
+            </div>
+            <div className="mt-6 flex items-start gap-2 text-sm text-slate-400">
+              <MapPin className="w-4 h-4 mt-0.5 text-emerald-500 flex-shrink-0" />
+              <span>Jl. Suryodiningratan No.862, Mantrijeron, Yogyakarta</span>
+            </div>
           </div>
 
-          <div className="p-8 rounded-2xl bg-gradient-to-br from-emerald-600 to-green-700 text-white shadow-xl">
-            <h3 className="text-2xl font-bold mb-4 flex items-center gap-2">
-              <Sparkles className="w-5 h-5" />
-              Visi Kami
-            </h3>
-            <p className="text-green-100 leading-relaxed text-sm">
-              Mewujudkan lingkungan sekolah yang aman, nyaman, dan transparan melalui komunikasi
-              aktif antara siswa dan pihak sekolah.
-            </p>
-          </div>
-
-        </div>
-
-        {/* FITUR */}
-        <div className="mb-16">
-          <h3 className="text-2xl font-bold text-green-900 mb-8 text-center">
-            Keunggulan AmanMoe
-          </h3>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {features.map((feature, idx) => (
-              <div
-                key={idx}
-                className="group flex gap-4 p-6 rounded-2xl bg-white border border-gray-200 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-              >
-                <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-green-100 text-green-600 group-hover:scale-110 transition">
-                  {feature.icon}
-                </div>
-
-                <div>
-                  <h4 className="font-bold text-gray-800 mb-1">
-                    {feature.title}
-                  </h4>
-                  <p className="text-gray-600 text-sm">
-                    {feature.description}
-                  </p>
-                </div>
+          <div className="relative">
+            <div className="rounded-2xl overflow-hidden border border-slate-100 shadow-lg">
+              <img
+                src="/images/hero-bg.web.jpeg"
+                alt="SMK Muhammadiyah 4 Yogyakarta"
+                className="w-full h-64 sm:h-72 object-cover"
+                style={{ filter: 'brightness(0.88) saturate(1.1)' }}
+              />
+              <div className="absolute bottom-0 left-0 right-0
+                              bg-gradient-to-t from-slate-900/80 to-transparent px-5 py-4">
+                <p className="text-white text-sm font-semibold">SMK Muhammadiyah 4 Yogyakarta</p>
+                <p className="text-emerald-300 text-xs">Suryodiningratan, Yogyakarta</p>
               </div>
-            ))}
+            </div>
+            <div className="absolute -top-3 -right-3 bg-emerald-500 text-white
+                            px-3 py-1.5 rounded-lg text-xs font-bold shadow-lg shadow-emerald-500/30">
+              Est. 1964
+            </div>
           </div>
         </div>
 
-        {/* INFO SEKOLAH */}
-        <div className="text-center p-8 rounded-2xl bg-gradient-to-r from-green-700 to-emerald-600 text-white shadow-2xl">
-          <h3 className="text-2xl font-bold mb-4">
-            Dikelola oleh
-          </h3>
-
-          <p className="text-green-100 mb-2">
-            Sistem ini merupakan layanan resmi dari
+        {/* Keunggulan */}
+        <div>
+          <p className="text-xs font-bold tracking-[0.2em] uppercase text-slate-400 mb-6">
+            Keunggulan Amanmoe
           </p>
-
-          <p className="text-xl font-bold mb-3">
-            SMK Muhammadiyah 4 Yogyakarta
-          </p>
-
-          <p className="text-green-100 text-sm max-w-2xl mx-auto">
-            Berkomitmen menciptakan lingkungan sekolah yang aman, nyaman, dan responsif
-            terhadap setiap permasalahan siswa melalui sistem pelaporan digital modern.
-          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {keunggulan.map((k, i) => {
+              const Icon = k.icon;
+              return (
+                <div
+                  key={k.title}
+                  ref={(el) => { cardRefs.current[i] = el; }}
+                  style={{
+                    opacity: 0,
+                    transform: 'translateY(20px)',
+                    transition: 'opacity 0.55s ease, transform 0.55s ease',
+                  }}
+                  className="group flex gap-4 p-5 rounded-xl bg-slate-50 border border-slate-100
+                             hover:border-emerald-200 hover:bg-emerald-50/50
+                             hover:-translate-y-0.5 hover:shadow-sm transition-all duration-300"
+                >
+                  <div className="w-10 h-10 rounded-lg bg-emerald-100 border border-emerald-200
+                                  flex items-center justify-center flex-shrink-0
+                                  group-hover:bg-emerald-500 group-hover:border-emerald-500
+                                  transition-all duration-300">
+                    <Icon className="w-5 h-5 text-emerald-600 group-hover:text-white transition-colors duration-300" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-slate-800 text-sm mb-1">{k.title}</h4>
+                    <p className="text-slate-500 text-sm leading-relaxed">{k.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
+        {/* Footer info sekolah */}
+        <div className="mt-12 bg-slate-900 rounded-2xl p-7 flex flex-col sm:flex-row
+                        items-center gap-5 text-center sm:text-left">
+          <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/30
+                          flex items-center justify-center flex-shrink-0">
+            <Heart className="w-5 h-5 text-emerald-400" />
+          </div>
+          <div>
+            <p className="text-slate-400 text-sm mb-0.5">Dikelola secara resmi oleh</p>
+            <p className="text-white font-bold text-base">SMK Muhammadiyah 4 Yogyakarta</p>
+            <p className="text-slate-500 text-sm mt-1">
+              Berkomitmen menciptakan lingkungan sekolah yang aman, nyaman, dan responsif.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

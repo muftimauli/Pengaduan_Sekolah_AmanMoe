@@ -431,3 +431,91 @@ export async function getReportsTimeSeries() {
     throw error;
   }
 }
+
+/* ======================================================
+   SISWA ACTIONS (EDIT & DELETE + TOP REPORTER)
+====================================================== */
+
+export async function updateReportByUser(
+  reportId: string,
+  data: Partial<Report>
+) {
+  try {
+    const ref = doc(db, 'pengaduan', reportId);
+    const snap = await getDoc(ref);
+
+    if (!snap.exists()) throw new Error('Report tidak ditemukan');
+
+    const report = snap.data();
+
+    if (report.status !== 'menunggu') {
+      throw new Error('Tidak bisa edit laporan');
+    }
+
+    await updateDoc(ref, {
+      ...data,
+      updatedAt: serverTimestamp(),
+      isEdited: true,
+      editedByUser: true,
+      editedAt: serverTimestamp(),
+    });
+
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+}
+
+
+export async function deleteReportByUser(reportId: string) {
+  try {
+    const ref = doc(db, 'pengaduan', reportId);
+    const snap = await getDoc(ref);
+
+    if (!snap.exists()) throw new Error('Not found');
+
+    const data = snap.data();
+
+    if (data.status !== 'menunggu') {
+      throw new Error('Tidak bisa hapus laporan');
+    }
+
+    await deleteDoc(ref);
+
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+}
+
+
+export async function getTopReporters() {
+  try {
+    const snapshot = await getDocs(collection(db, 'pengaduan'));
+
+    const map: any = {};
+
+    snapshot.forEach((doc) => {
+      const data = doc.data();
+      const uid = data.uid;
+
+      if (!map[uid]) {
+        map[uid] = {
+          uid,
+          nama: data.nama,
+          total: 0,
+        };
+      }
+
+      map[uid].total++;
+    });
+
+    return Object.values(map)
+      .sort((a: any, b: any) => b.total - a.total)
+      .slice(0, 5);
+
+  } catch (error) {
+    console.error('Top reporters error:', error);
+    throw error;
+  }
+}

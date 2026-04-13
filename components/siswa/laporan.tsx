@@ -1,9 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { createReport, uploadImage } from '@/lib/firestore-service';
+
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,20 +21,13 @@ import {
 
 import { Upload, School } from 'lucide-react';
 
-const CATEGORIES = [
-  'Kerusakan Fasilitas',
-  'Kebersihan',
-  'Perundungan (Bullying)',
-  'Pelanggaran Tata Tertib',
-  'Gangguan Ketertiban',
-  'Kehilangan Barang',
-  'Kekerasan',
-  'Lainnya',
-];
-
 export default function ReportForm() {
   const router = useRouter();
   const { user, loading } = useAuth();
+
+  // 🔥 ambil dari firebase
+  const [categories, setCategories] = useState<string[]>([]);
+  const [locations, setLocations] = useState<string[]>([]);
 
   const [formData, setFormData] = useState({
     category: '',
@@ -44,6 +40,20 @@ export default function ReportForm() {
   const [preview, setPreview] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
+  // ================= LOAD FIREBASE =================
+  const loadData = async () => {
+    const catSnap = await getDocs(collection(db, 'categories'));
+    const locSnap = await getDocs(collection(db, 'locations'));
+
+    setCategories(catSnap.docs.map(doc => doc.data().nama));
+    setLocations(locSnap.docs.map(doc => doc.data().nama));
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  // ================= INPUT =================
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -64,6 +74,7 @@ export default function ReportForm() {
     reader.readAsDataURL(file);
   };
 
+  // ================= SUBMIT =================
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -124,10 +135,9 @@ export default function ReportForm() {
       id="report-form-section"
       className="relative pt-40 pb-24"
     >
-      {/* BACKGROUND FULL PUTIH (biar gak transparan tengah) */}
+      {/* BACKGROUND */}
       <div className="absolute inset-0 bg-white z-0" />
 
-      {/* efek pinggir transparan + lembut */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <div className="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-transparent via-white/70 to-white" />
         <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-transparent via-white/70 to-white" />
@@ -135,10 +145,9 @@ export default function ReportForm() {
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* CARD */}
         <div className="bg-white rounded-[28px] shadow-2xl border border-gray-200 p-6 sm:p-10 md:p-12">
 
-          {/* Heading */}
+          {/* HEADER */}
           <div className="text-center mb-10">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm mb-4">
               <School className="w-4 h-4" />
@@ -167,7 +176,7 @@ export default function ReportForm() {
                   <SelectValue placeholder="Contoh: Kerusakan Fasilitas" />
                 </SelectTrigger>
                 <SelectContent>
-                  {CATEGORIES.map(cat => (
+                  {categories.map(cat => (
                     <SelectItem key={cat} value={cat}>
                       {cat}
                     </SelectItem>
@@ -205,18 +214,29 @@ export default function ReportForm() {
               />
             </div>
 
-            {/* Lokasi */}
+            {/* Lokasi (SUDAH TERHUBUNG FIREBASE) */}
             <div>
               <label className="text-sm font-semibold text-gray-700">
                 Lokasi *
               </label>
-              <Input
-                name="location"
+              <Select
                 value={formData.location}
-                onChange={handleInputChange}
-                placeholder="Contoh: Kelas XI RPL 2"
-                className="mt-2 border-gray-300 focus:ring-2 focus:ring-green-500"
-              />
+                onValueChange={(value) =>
+                  setFormData(prev => ({ ...prev, location: value }))
+                }
+              >
+                <SelectTrigger className="mt-2 border-gray-300 focus:ring-2 focus:ring-green-500">
+                  <SelectValue placeholder="Contoh: Kelas XI RPL 2" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {locations.map(loc => (
+                    <SelectItem key={loc} value={loc}>
+                      {loc}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Upload */}
